@@ -1,6 +1,20 @@
+export const collectionFields = {
+  projects: [
+    {key: 'name', label: '项目名称', max: 100, required: true},
+    {key: 'url', label: '项目地址', max: 2048, required: true},
+    {key: 'platform', label: '平台', max: 40},
+    {key: 'cover', label: '封面地址', max: 2048, required: true},
+    {key: 'description', label: '简介', max: 300, multiline: true}
+  ],
+  donations: [
+    {key: 'name', label: '平台名称', max: 80, required: true},
+    {key: 'url', label: '平台网址（HTTPS）', max: 2048, required: true, type: 'url'}
+  ]
+};
+
 // Both settings pages edit one versioned record and publish on submit.
 export function bindSettingsEditor({form, fields, endpoint, saveButton, reloadButton, status, display, read, savedMessage}) {
-  let version = null;
+  let version = form.dataset.version ? Number(form.dataset.version) : null;
   let csrf = '';
   let busy = false;
   let dirty = false;
@@ -11,7 +25,7 @@ export function bindSettingsEditor({form, fields, endpoint, saveButton, reloadBu
   }
 
   function updateButtons() {
-    fields.disabled = busy || version === null;
+    fields.disabled = busy || !csrf || version === null;
     saveButton.disabled = fields.disabled || !dirty;
     reloadButton.disabled = busy;
     form.setAttribute('aria-busy', String(busy));
@@ -105,7 +119,16 @@ export function bindSettingsEditor({form, fields, endpoint, saveButton, reloadBu
       event.returnValue = '';
     }
   });
-  load();
+  if (!form.hasAttribute('data-ssr')) {
+    load();
+  } else if (version !== null) {
+    run(async () => {
+      reloadButton.hidden = false;
+      const session = await api('session');
+      csrf = session.csrf;
+      reloadButton.hidden = true;
+    });
+  }
   return {changed, notice, api, run};
 }
 

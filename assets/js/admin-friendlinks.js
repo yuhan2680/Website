@@ -55,12 +55,7 @@
         const button=document.createElement('button');button.type='button';button.className='post-item';button.dataset.id=link.id;button.setAttribute('aria-current',String(link.id===current?.id));
         const title=document.createElement('strong');title.textContent=link.name;
         const meta=document.createElement('small');meta.textContent=`排序 ${link.sort_order} · ${link.url}`;button.append(title,meta);
-        button.addEventListener('click',async()=>{
-          if(saving||uploading||!await canLeave())return;
-          const token=++selection;
-          try { const data=await api('friendlinks/'+encodeURIComponent(link.id));if(token!==selection)return;showFriend(data.friendlink);status(''); }
-          catch(error){if(token===selection)status(errorMessage(error),true);}
-        });return button;
+        return button;
       });
       if(!rows.length){const empty=document.createElement('p');empty.className='subtle';empty.textContent='没有找到友链。';rows.push(empty);}
       $('friendList').replaceChildren(...rows);
@@ -77,6 +72,16 @@
       }
     }
   }
+  $('friendList').addEventListener('click',async event=>{
+    const button=event.target.closest('button[data-id]');
+    if(!button||!csrf||saving||uploading||!await canLeave())return;
+    const token=++selection;
+    try {
+      const data=await api('friendlinks/'+encodeURIComponent(button.dataset.id));
+      if(token!==selection)return;
+      showFriend(data.friendlink);status('');
+    } catch(error){if(token===selection)status(errorMessage(error),true);}
+  });
   async function save(nextStatus) {
     if(!csrf||saving||uploading||!current)return;
     const isStatusChange=nextStatus==='trash'||current.status==='trash';
@@ -118,5 +123,11 @@
     finally { uploading=false;updateBusy(); }
   });
   window.addEventListener('beforeunload',event=>{if(dirty||saving||uploading){event.preventDefault();event.returnValue='';}});
-  (async()=>{try{const session=await api('session');csrf=session.csrf;$('accountName').textContent=session.user.email;updateBusy();status('');await loadList();}catch(error){status(errorMessage(error),true);}})();
+  (async()=>{
+    try {
+      const session=await api('session');
+      csrf=session.csrf;$('accountName').textContent=session.user.email;updateBusy();status('');
+      if(!$('friendList').hasAttribute('data-ssr'))await loadList();
+    } catch(error){status(errorMessage(error),true);}
+  })();
 })();

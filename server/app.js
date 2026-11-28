@@ -12,7 +12,7 @@ import {friendDatabase,listFriendlinks,getFriendlink,saveFriendlink} from './fri
 import {uploadImage,serveImage} from './media.js';
 import {onRequest as comments} from '../functions/api/comments.js';
 
-const adminHeaders={'X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"};
+import {adminHeaders} from '../src/next-admin-headers.js';
 const editors=new Map([
   ['profile',{page:profileAdmin,get:getProfile,save:saveProfile}],
   ['donations',{page:donationAdmin,get:getDonations,save:saveDonations}],

@@ -4,16 +4,27 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node scripts/build.js && node --test tests/*.test.js",
-    "dev": "node scripts/build.js && node scripts/dev-server.js"
+    "build:worker": "node scripts/build.js --worker",
+    "preview:worker": "wrangler dev --config wrangler.worker.jsonc",
+    "deploy:worker": "wrangler deploy --config wrangler.worker.jsonc",
+    "test": "node scripts/prepare-assets.js && node --test tests/*.test.js",
+    "dev": "node scripts/prepare-assets.js --next && next dev",
+    "dev:pages": "wrangler pages dev dist"
   },
   "engines": {
     "node": ">=22.13"
   },
   "packageManager": "pnpm@11.19.0",
   "dependencies": {
+    "@opennextjs/cloudflare": "1.20.19",
     "jose": "6.2.12",
     "markdown-it": "15.0.3",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "saxes": "6.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
   }
 }

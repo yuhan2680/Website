@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "naiwenel-next-preview",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "d1_databases": [
+    {"binding": "blog_comments", "database_name": "blog_comments_preview", "database_id": "ed2e508c-88f7-4f79-8568-ec13f9be956d"}
+  ],
+  "r2_buckets": [{"binding":"BLOG_IMAGES", "bucket_name":"website-images-preview"}],
+  "env": {
+    "production": {
+      "name": "naiwenel-next",
+      "d1_databases": [
+        {"binding":"blog_comments", "database_name":"blog_comments", "database_id":"5e8454e2-cdc2-41cf-9afc-b1bd3be00374"}
+      ],
+      "r2_buckets": [{"binding":"BLOG_IMAGES", "bucket_name":"website-images"}]
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import {bindSettingsEditor, bindImageUpload} from './admin-settings.js';
+import {bindSettingsEditor, bindImageUpload, collectionFields} from './admin-settings.js';
 
 const form = document.getElementById('collectionEditor');
 const rows = document.getElementById('collectionRows');
@@ -6,17 +6,8 @@ const addButton = document.getElementById('addItem');
 const endpoint = form.dataset.collection;
 const projects = endpoint === 'projects';
 const noun = projects ? '项目' : '平台';
-const definitions = projects ? [
-  {key: 'name', label: '项目名称', max: 100, required: true},
-  {key: 'url', label: '项目地址', max: 2048, required: true},
-  {key: 'platform', label: '平台', max: 40},
-  {key: 'cover', label: '封面地址', max: 2048, required: true},
-  {key: 'description', label: '简介', max: 300, multiline: true}
-] : [
-  {key: 'name', label: '平台名称', max: 80, required: true},
-  {key: 'url', label: '平台网址（HTTPS）', max: 2048, required: true, type: 'url'}
-];
-let rowNumber = 0;
+const definitions = collectionFields[endpoint];
+let rowNumber = rows.children.length;
 
 function buttonFor(text, action) {
   const button = document.createElement('button');
@@ -102,6 +93,13 @@ const editor = bindSettingsEditor({
   reloadButton: document.getElementById('reloadCollection'),
   status: document.getElementById('profileStatus')
 });
+
+if (projects) {
+  for (const row of rows.children) {
+    bindImageUpload(row.querySelector('[data-action="upload"]'), row.querySelector('input[type="file"]'),
+      row.querySelector('[name="cover"]'), editor, '封面');
+  }
+}
 
 addButton.addEventListener('click', () => {
   if (rows.children.length >= 40) return;

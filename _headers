@@ -8,6 +8,9 @@
 /live2d/*
   Cache-Control: public, max-age=86400
 
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /template/*
   X-Robots-Tag: noindex
 

@@ -1,6 +1,7 @@
 import {home,page,archiveScript,commentForm,friends,about,donations} from './generated/templates.js';
 import {escape} from './http.js';
 import {renderMarkdown} from './markdown.js';
+import {archiveUrl} from '../src/next-public-url.js';
 
 const origin='https://naiwenel.com';
 const dateLabel=value=>String(value || '').slice(0,10).replaceAll('-','.');
@@ -65,13 +66,7 @@ export function renderPage(main,{title='博客列表 · 小涵 Naiwenel',descrip
   return result;
 }
 
-export function archiveUrl(options,patch={}) {
-  const value={...options,...patch}, params=new URLSearchParams();
-  if(value.q)params.set('q',value.q);
-  if(value.category)params.set('category',value.category);
-  if(value.page>1)params.set('page',String(value.page));
-  return '/blog'+(params.size?'?'+params:'');
-}
+export {archiveUrl};
 export function pagination(result,options) {
   const pages=Math.max(1,Math.ceil(result.total/result.limit));
   return `<nav class="archive-pagination" aria-label="文章分页">${result.page>1?`<a data-archive-link href="${escape(archiveUrl(options,{page:result.page-1}))}">← 上一页</a>`:'<span></span>'}<span>第 ${result.page} / ${pages} 页</span>${result.page<pages?`<a data-archive-link href="${escape(archiveUrl(options,{page:result.page+1}))}">下一页 →</a>`:'<span></span>'}</nav>`;

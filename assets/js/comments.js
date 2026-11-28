@@ -5,8 +5,9 @@
   const status = document.getElementById("commentStatus"), submit = document.getElementById("sendComment");
   const more = document.getElementById("loadMoreComments"), retry = document.getElementById("retryComments");
   const nickname = document.getElementById("nickname"), content = document.getElementById("comment");
-  const endpoint = `/api/comments?post=${encodeURIComponent(document.body.dataset.postId)}`;
-  let cursor = null, loading = false, nextSubmit = 0, sending = false, pendingRefresh = false;
+  const postId = form.dataset.postId || document.body.dataset.postId;
+  const endpoint = `/api/comments?post=${encodeURIComponent(postId)}`;
+  let cursor = list.dataset.next || null, loading = false, nextSubmit = 0, sending = false, pendingRefresh = false;
   try { nickname.value = localStorage.getItem("naiwenel-nickname") || ""; } catch { /* optional */ }
   async function request(url, options = {}) {
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 12000);
@@ -25,6 +26,7 @@
       throw error;
     } finally { clearTimeout(timer); }
   }
+  const dateFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" });
   function render(comment) {
     const item = document.createElement("article"); item.className = "comment-item";
     const nick = document.createElement("div"); nick.className = "comment-nick"; nick.textContent = comment.nickname;
@@ -33,7 +35,7 @@
     const raw = String(comment.created_at || "");
     const date = new Date(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(raw) ? raw.replace(" ", "T") + "Z" : raw);
     if (!Number.isNaN(date.valueOf())) {
-      time.dateTime = date.toISOString(); time.textContent = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(date);
+      time.dateTime = date.toISOString(); time.textContent = dateFormat.format(date);
     }
     item.append(nick, text, time); return item;
   }
@@ -75,5 +77,12 @@
     }
     finally { sending = false; submit.disabled = false; submit.textContent = "提交评论"; }
   });
-  load();
+  submit.disabled = false;
+  if (list.hasAttribute('data-ssr')) {
+    list.querySelectorAll('time[datetime]').forEach(time => {
+      time.textContent = dateFormat.format(new Date(time.dateTime));
+    });
+  } else {
+    load();
+  }
 })();

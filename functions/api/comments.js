@@ -1,5 +1,6 @@
 import {insertComment} from '../../server/comment-limits.js';
 import {reportUnavailable} from '../../server/service-errors.js';
+import {readCommentPage} from '../../server/comment-page.js';
 
 const MAX_BODY_BYTES = 8192;
 
@@ -47,13 +48,10 @@ export async function onRequest({ request, env }) {
       return json({ ok: false, msg: "分页参数无效" }, 400);
     }
     try {
-      const query = before === null
-        ? env.blog_comments.prepare("SELECT id, nickname, content, created_at FROM comments WHERE post_id = ? ORDER BY id DESC LIMIT ?").bind(postId, limit + 1)
-        : env.blog_comments.prepare("SELECT id, nickname, content, created_at FROM comments WHERE post_id = ? AND id < ? ORDER BY id DESC LIMIT ?").bind(postId, before, limit + 1);
-      const { results } = await query.all(), page = results.slice(0, limit);
-      const headers = results.length > limit ? { "X-Comments-Next-Cursor": String(page.at(-1).id) } : {};
+      const {items, next} = await readCommentPage(env.blog_comments, postId, limit, before);
+      const headers = next ? {"X-Comments-Next-Cursor": next} : {};
       // Preserve the array response for older cached pages.
-      return json(page, 200, headers);
+      return json(items, 200, headers);
     } catch (error) {
       reportUnavailable(request, 'comments.read', error);
       return json({ ok: false, msg: "评论加载失败，请稍后重试" }, 503);

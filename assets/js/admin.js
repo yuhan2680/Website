@@ -18,7 +18,7 @@
   function changed() { dirty=true;$('saveState').textContent='有未保存的修改';$('wordCount').textContent=$('postMarkdown').value.length+' 字'; }
   function updateBusy() {
     $('articleFields').disabled=saving||uploading||current?.status==='trash';
-    $('newPost').disabled=saving||uploading;
+    $('newPost').disabled=!csrf||saving||uploading;
     form.querySelectorAll('.editor-actions button').forEach(button=>button.disabled=saving||uploading);
     form.setAttribute('aria-busy',String(saving||uploading));
   }
@@ -68,12 +68,7 @@
         const button=document.createElement('button');button.type='button';button.className='post-item';button.dataset.id=post.id;button.setAttribute('aria-current',String(post.id===current?.id));
         const title=document.createElement('strong');title.textContent=post.title;
         const meta=document.createElement('small');meta.textContent=labels[post.status]+' · '+post.category+' · '+post.updated_at.slice(0,10);
-        button.append(title,meta);button.addEventListener('click',async()=>{
-          if(saving||uploading||!await canLeave())return;
-          const selected=++selection;
-          try { const data=await api('posts/'+encodeURIComponent(post.id));if(selected!==selection)return;showPost(data.post);status(''); }
-          catch(error){status(error.message,true);}
-        });return button;
+        button.append(title,meta);return button;
       });
       if(!rows.length){const empty=document.createElement('p');empty.className='subtle';empty.textContent='没有找到文章。';rows.push(empty);}
       $('adminPostList').replaceChildren(...rows);
@@ -92,8 +87,18 @@
       }
     }
   }
+  $('adminPostList').addEventListener('click',async event=>{
+    const button=event.target.closest('button[data-id]');
+    if(!button||!csrf||saving||uploading||!await canLeave())return;
+    const selected=++selection;
+    try {
+      const data=await api('posts/'+encodeURIComponent(button.dataset.id));
+      if(selected!==selection)return;
+      showPost(data.post);status('');
+    } catch(error){if(selected===selection)status(error.message,true);}
+  });
   async function save(nextStatus) {
-    if(saving||uploading||!current)return;
+    if(!csrf||saving||uploading||!current)return;
     if(current.status!=='trash'&&!form.checkValidity()){editMode();form.reportValidity();return;}
     if(nextStatus==='trash'&&!await confirmAction('将这篇文章移到回收站？之后可以恢复为草稿。'))return;
     if(nextStatus==='draft'&&current.status==='published'&&!await confirmAction('撤回后，访客将无法访问这篇文章。确定撤回吗？'))return;
@@ -192,5 +197,11 @@
   $('retryList').addEventListener('click',loadList);
   $('listPrevious').addEventListener('click',()=>{page--;loadList();});$('listNext').addEventListener('click',()=>{page++;loadList();});
   window.addEventListener('beforeunload',event=>{if(dirty||uploading){event.preventDefault();event.returnValue='';}});
-  (async()=>{try{const session=await api('session');csrf=session.csrf;$('accountName').textContent=session.user.email;status('');await loadList();}catch(error){status(error.message,true);$('newPost').disabled=true;}})();
+  (async()=>{
+    try {
+      const session=await api('session',{signal:AbortSignal.timeout(30000)});
+      csrf=session.csrf;$('accountName').textContent=session.user.email;updateBusy();status('');
+      if(!$('adminPostList').hasAttribute('data-ssr'))await loadList();
+    } catch(error){status(error.message,true);$('newPost').disabled=true;}
+  })();
 })();
