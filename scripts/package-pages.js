@@ -1,4 +1,4 @@
-import { cp, lstat, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, readdir, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,15 +20,12 @@ for (const name of ['_next/static','assets','live2d','posts/post_style.css','rob
   await mkdir(dirname(target),{recursive:true});
   await cp(resolve(assets,name),target,{recursive:true});
 }
-await writeFile(resolve(output,'_routes.json'), JSON.stringify({
-  version: 1, include: ['/*'],
-  exclude: ['/assets/*','/live2d/*','/posts/post_style.css','/robots.txt','/_next/static/*','/cdn-cgi/*']
-}));
+await cp(resolve(root, '_routes.json'), resolve(output, '_routes.json'));
 
 // Pages advanced mode expects index.js and the modules imported by that bundle.
-await cp(resolve(bundle,'worker.js'), resolve(worker,'index.js'));
+await cp(resolve(bundle,'entry.js'), resolve(worker,'index.js'));
 for (const entry of await readdir(bundle, { withFileTypes: true })) {
-  if (entry.name === 'worker.js' || entry.name === 'README.md' || entry.name.endsWith('.map')) continue;
+  if (['entry.js','worker.js','README.md'].includes(entry.name) || entry.name.endsWith('.map')) continue;
   await cp(resolve(bundle,entry.name),resolve(worker,entry.name),{recursive:true});
 }
 console.log('Built Next.js SSR for Cloudflare Pages in dist/');

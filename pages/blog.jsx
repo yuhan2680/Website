@@ -2,6 +2,8 @@ import {Page, PageFailure, PostCards} from '../src/next-public';
 import {loadArchive} from '../src/next-public-loaders';
 import {archiveUrl} from '../src/next-public-url';
 
+export const config = { unstable_runtimeJS: false };
+
 export const getServerSideProps = loadArchive;
 
 export default function Blog({posts, total, pages, options, filters, failure}) {

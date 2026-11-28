@@ -8,7 +8,7 @@
     "preview:worker": "wrangler dev --config wrangler.worker.jsonc",
     "deploy:worker": "wrangler deploy --config wrangler.worker.jsonc",
     "test": "node scripts/prepare-assets.js && node --test tests/*.test.js",
-    "dev": "node scripts/prepare-assets.js --next && next dev",
+    "dev": "node scripts/prepare-assets.js && next dev",
     "dev:pages": "wrangler pages dev dist"
   },
   "engines": {

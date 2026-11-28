@@ -2,6 +2,8 @@ import {Comments, Page, PageFailure, PublishedDate, logo} from '../../src/next-p
 import {archiveUrl} from '../../src/next-public-url';
 import {loadArticle} from '../../src/next-public-loaders';
 
+export const config = { unstable_runtimeJS: false };
+
 export const getServerSideProps = loadArticle;
 
 export default function Article({post, neighbors, comments, failure}) {

@@ -1,6 +1,8 @@
 import {Page, PageFailure} from '../src/next-public';
 import {loadAbout} from '../src/next-public-loaders';
 
+export const config = { unstable_runtimeJS: false };
+
 export const getServerSideProps = loadAbout;
 
 export default function About({title, avatar, name, bio, html, failure}) {

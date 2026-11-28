@@ -1,6 +1,8 @@
 import {Comments, Page, PageFailure, Unavailable} from '../src/next-public';
 import {loadDonations} from '../src/next-public-loaders';
 
+export const config = { unstable_runtimeJS: false };
+
 export const getServerSideProps = loadDonations;
 
 export default function Donate({items, comments, failure}) {

@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import Script from 'next/script';
 import {assetPaths} from '../server/generated/assets.js';
 
 export const siteName = '小涵Naiwenelの个人网站';
@@ -60,9 +59,11 @@ export function Page({title, description = '', path, article = false, hasComment
       <p id="live2dStatus" role="status"/>
     </div>
     <button id="backToTop" type="button" className="icon-button" aria-label="返回顶部" hidden>↑</button>
-    <Script src={asset('/assets/js/space.js')}/>{path === '/' && <Script src={asset('/assets/js/solar.js')}/>}
-    <Script src={asset('/assets/js/site.js')}/><Script src={asset('/assets/js/live2d.js')}/>
-    {hasComments && <Script src={asset('/assets/js/comments.js')}/>}
+    <script src={asset('/assets/js/site.js')} defer/>
+    <script src={asset('/assets/js/space.js')} defer/>
+    {path === '/' && <script src={asset('/assets/js/solar.js')} defer/>}
+    <script src={asset('/assets/js/live2d.js')} defer/>
+    {hasComments && <script src={asset('/assets/js/comments.js')} defer/>}
   </>;
 }
 
@@ -96,7 +97,7 @@ function PostedAt({value}) {
   const raw = String(value || '');
   const iso = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(raw) ? raw.replace(' ', 'T') + 'Z' : raw;
   if (!iso || !Number.isFinite(Date.parse(iso))) return null;
-  // The enhancement localizes these timestamps after hydration.
+  // The browser localizes the UTC timestamp once the comments script runs.
   const label = new Date(iso).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   return <time className="comment-time" dateTime={iso}>{label}</time>;
 }

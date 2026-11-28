@@ -1,6 +1,8 @@
 import {Comments, Page, PageFailure, PostCards, Unavailable, siteName} from '../src/next-public';
 import {loadHome} from '../src/next-public-loaders';
 
+export const config = { unstable_runtimeJS: false };
+
 export const getServerSideProps = loadHome;
 
 function ProjectCards({projects}) {

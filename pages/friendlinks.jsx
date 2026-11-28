@@ -1,6 +1,8 @@
 import {Comments, Page, PageFailure, Unavailable, logo} from '../src/next-public';
 import {loadFriends} from '../src/next-public-loaders';
 
+export const config = { unstable_runtimeJS: false };
+
 export const getServerSideProps = loadFriends;
 
 export default function Friendlinks({links, avatarUrl, comments, failure}) {

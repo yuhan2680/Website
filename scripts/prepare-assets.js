@@ -3,14 +3,13 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 const root = fileURLToPath(new URL('../', import.meta.url));
-const next = process.argv.includes('--next');
-const output = resolve(root, next ? 'public' : 'dist');
+const output = resolve(root, 'public');
 // Clean only the fixed deployment directory, never a linked directory.
 if (dirname(output) !== resolve(root) || (await lstat(output).catch(() => null))?.isSymbolicLink()) throw new Error('Unsafe build output directory');
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 // Only explicit public assets enter the deployment; no tests, templates or local data.
-const staticFiles = next ? ['robots.txt','_headers','_redirects'] : ['index.html','404.html','rss.xml','sitemap.xml','robots.txt','_headers','_redirects','_routes.json'];
+const staticFiles = ['robots.txt','_headers','_redirects'];
 for (const name of staticFiles) await copyFile(resolve(root,name), resolve(output,name));
 for (const name of ['assets','live2d']) await cp(resolve(root,name),resolve(output,name),{recursive:true});
 await mkdir(resolve(output,'posts'),{recursive:true});
@@ -33,7 +32,6 @@ for (const source of ['assets/css/site.css','assets/js/site.js']) {
   const versioned=await versionAsset(source,await readFile(resolve(root,source)));
   pageSource=pageSource.replace('/'+source,'/'+versioned);
 }
-if (!next) await writeFile(resolve(output,'blog.html'),pageSource);
 for (const source of ['assets/css/space.css','assets/js/comments.js','assets/js/theme.js','assets/js/space.js','assets/js/solar.js','assets/js/live2d.js']) {
   await versionAsset(source,await readFile(resolve(root,source)));
 }
@@ -81,4 +79,4 @@ const friendSchema=(await readFile(resolve(root,'database/friendlinks.sql'),'utf
 await mkdir(resolve(root,'server/generated'),{recursive:true});
 await writeFile(resolve(root,'server/generated/assets.js'),'export const assetPaths = '+JSON.stringify(assetPaths,null,2)+';\n');
 await writeFile(resolve(root,'server/generated/templates.js'),Object.entries({home,page,archiveScript,about,donations,initialDonations,initialProjects,commentForm,...adminTemplates,schema,friends,friendSchema}).map(([name,value])=>`export const ${name} = ${JSON.stringify(value)};`).join('\n')+"\nexport {assetPaths} from './assets.js';\n");
-console.log(next?'Prepared static files for Next.js in public/':'Built public website in dist/');
+console.log('Prepared static files for Next.js in public/');

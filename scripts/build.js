@@ -17,7 +17,7 @@ function run(script, ...args) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-run('scripts/prepare-assets.js', '--next');
+run('scripts/prepare-assets.js');
 run(executable('next', 'next'), 'build', '--webpack');
 run(executable('@opennextjs/cloudflare', 'opennextjs-cloudflare'), 'build', '--skipNextBuild', '--config', 'wrangler.worker.jsonc');
 if (!process.argv.includes('--worker')) {

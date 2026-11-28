@@ -23,7 +23,9 @@ export function webRequest({ req }, pathname) {
   const method = req.method || 'GET';
   const init = { method, headers };
   if (method !== 'GET' && method !== 'HEAD') {
-    init.body = Readable.toWeb(req);
+    // OpenNext's IncomingMessage already carries the buffered bytes. Native
+    // Node requests in next dev expose the unread HTTP stream instead.
+    init.body = req.body instanceof Uint8Array ? req.body : Readable.toWeb(req);
     init.duplex = 'half';
   }
   return new Request(url, init);

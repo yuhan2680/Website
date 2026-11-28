@@ -1,4 +1,5 @@
 import Document, { Html, Head, Main, NextScript } from 'next/document';
+import {assetPaths} from '../server/generated/assets.js';
 
 export default class SiteDocument extends Document {
   render() {
@@ -7,11 +8,11 @@ export default class SiteDocument extends Document {
     return (
       <Html lang="zh-CN">
         <Head>
-          {!admin && <script src="/assets/js/theme.js" />}
+          {!admin && <script src={assetPaths['/assets/js/theme.js']} />}
         </Head>
         <body>
           <Main />
-          {!admin && <NextScript />}
+          {process.env.NODE_ENV === 'development' && !admin && <NextScript />}
         </body>
       </Html>
     );
