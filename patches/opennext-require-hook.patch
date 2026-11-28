@@ -1,0 +1,13 @@
+diff --git a/dist/cli/build/patches/plugins/require-hook.js b/dist/cli/build/patches/plugins/require-hook.js
+--- a/dist/cli/build/patches/plugins/require-hook.js
++++ b/dist/cli/build/patches/plugins/require-hook.js
+@@ -6,7 +6,8 @@ export function shimRequireHook(options) {
+         name: "require-hook-shim",
+         setup(build) {
+             // We (empty) shim require-hook modules as they generate problematic code that uses requires
+-            build.onResolve({ filter: getCrossPlatformPathRegex(String.raw `^\./require-hook$`, { escape: false }) }, () => ({
++            // Next 16 also imports the same hook by package path from setup-node-env.external.
++            build.onResolve({ filter: getCrossPlatformPathRegex(String.raw `^(?:\.|next/dist/server)/require-hook$`, { escape: false }) }, () => ({
+                 path: emptyShimPath,
+             }));
+         },

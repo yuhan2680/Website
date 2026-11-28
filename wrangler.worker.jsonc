@@ -2,6 +2,8 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "naiwenel-next-preview",
   "main": "cloudflare/entry.js",
+  // Pages compiles this bundle once more before publishing.
+  "keep_names": false,
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
