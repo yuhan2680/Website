@@ -7,7 +7,9 @@
   const status=(message,error=false)=>{ $('globalStatus').textContent=message; $('globalStatus').dataset.error=String(error); };
   async function api(path,options={}) {
     const response=await fetch('/admin/api/'+path,{credentials:'same-origin',...options,headers:{Accept:'application/json',...(options.body?{'X-CSRF-Token':csrf,...(options.body instanceof FormData?{}:{'Content-Type':'application/json'})}:{}),...options.headers}});
-    if(!response.headers.get('Content-Type')?.includes('application/json'))throw new Error('登录已过期，请刷新页面重新登录。');
+    if(!response.headers.get('Content-Type')?.includes('application/json')){
+      throw new Error(response.status>=500?'服务暂时不可用，请稍后重试。':'登录已过期，请刷新页面重新登录。');
+    }
     const data=await response.json();
     if(!response.ok)throw new Error(data.msg || '操作失败，请重试');
     return data;
@@ -52,8 +54,12 @@
   async function loadList() {
     const token=++sequence;
     const params=new URLSearchParams({q:$('adminSearch').value,status:$('statusFilter').value,page:String(page)});
+    $('retryList').disabled=true;
+    $('listPrevious').disabled=true;
+    $('listNext').disabled=true;
+    $('adminPostList').setAttribute('aria-busy','true');
     try {
-      const data=await api('posts?'+params);
+      const data=await api('posts?'+params,{signal:AbortSignal.timeout(30000)});
       if(token!==sequence)return;
       total=data.total;$('listCount').textContent=`共 ${total} 篇`;
       $('listPage').textContent=`${page} / ${Math.max(1,Math.ceil(total/data.limit))}`;
@@ -72,7 +78,19 @@
       if(!rows.length){const empty=document.createElement('p');empty.className='subtle';empty.textContent='没有找到文章。';rows.push(empty);}
       $('adminPostList').replaceChildren(...rows);
       $('categoryOptions').replaceChildren(...data.categories.map(item=>{const option=document.createElement('option');option.value=item.category;return option;}));
-    }catch(error){status(error.message,true);}
+      $('listError').hidden=true;
+    }catch(error){
+      if(token!==sequence)return;
+      const reason=error.name==='TimeoutError'?'请求超时。':error.message;
+      const previous=$('adminPostList').hasChildNodes()?'下方显示上次读取的结果。':'';
+      $('listErrorMessage').textContent='文章列表读取失败。'+previous+' '+reason;
+      $('listError').hidden=false;
+    }finally{
+      if(token===sequence){
+        $('adminPostList').setAttribute('aria-busy','false');
+        $('retryList').disabled=false;
+      }
+    }
   }
   async function save(nextStatus) {
     if(saving||uploading||!current)return;
@@ -171,6 +189,7 @@
   });
   $('adminSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=1;loadList();},250);});
   $('statusFilter').addEventListener('change',()=>{page=1;loadList();});
+  $('retryList').addEventListener('click',loadList);
   $('listPrevious').addEventListener('click',()=>{page--;loadList();});$('listNext').addEventListener('click',()=>{page++;loadList();});
   window.addEventListener('beforeunload',event=>{if(dirty||uploading){event.preventDefault();event.returnValue='';}});
   (async()=>{try{const session=await api('session');csrf=session.csrf;$('accountName').textContent=session.user.email;status('');await loadList();}catch(error){status(error.message,true);$('newPost').disabled=true;}})();

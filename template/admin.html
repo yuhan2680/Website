@@ -12,8 +12,9 @@
     <div class="browser-heading"><h1>文章</h1><button type="button" id="newPost" class="primary">＋ 写文章</button></div>
     <label class="sr-only" for="adminSearch">搜索文章</label><input id="adminSearch" type="search" placeholder="搜索标题或正文" maxlength="100">
     <label class="sr-only" for="statusFilter">文章状态</label><select id="statusFilter"><option value="all">全部文章</option><option value="draft">草稿</option><option value="published">已发布</option><option value="trash">回收站</option></select>
+    <div id="listError" class="list-error" hidden><p id="listErrorMessage" role="alert"></p><button type="button" id="retryList">重新加载文章</button></div>
     <p id="listCount" class="subtle"></p><div id="adminPostList" class="admin-post-list"></div>
-    <nav class="list-pagination" aria-label="后台文章分页"><button type="button" id="listPrevious">上一页</button><span id="listPage"></span><button type="button" id="listNext">下一页</button></nav>
+    <nav class="list-pagination" aria-label="后台文章分页"><button type="button" id="listPrevious" disabled>上一页</button><span id="listPage"></span><button type="button" id="listNext" disabled>下一页</button></nav>
     <a class="export-link" href="/admin/api/export">导出文章备份 ↓</a>
   </aside>
   <section class="editor-area" aria-label="文章编辑器">
