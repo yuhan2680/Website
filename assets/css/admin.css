@@ -16,6 +16,8 @@ dialog { max-width:min(460px,calc(100vw - 40px)); padding:26px; border:1px solid
 @media(max-width:640px) { .admin-nav { margin:0; }.friend-avatar-controls { flex-wrap:wrap; }.friend-avatar-controls input { flex:1; min-width:160px; }.friend-avatar-controls button { margin-left:68px; } }
 
 .profile-editor { max-width:840px; margin:auto; padding:24px clamp(16px,3vw,36px) 32px; }
+.list-error { margin:14px 0; padding:12px; border-left:3px solid #a64040; background:#fff0ed; color:#8f3434; }
+.list-error p { margin:0 0 8px; line-height:1.6; }
 .profile-editor h1 { margin:0 0 24px; font-size:24px; }
 .profile-editor section { background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:clamp(16px,3vw,28px); margin-bottom:18px; }
 .profile-editor section header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; }

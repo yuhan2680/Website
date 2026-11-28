@@ -5,6 +5,7 @@ import {localDatabase} from '../scripts/local-d1.js';
 import {createHandler,handleRequest} from '../server/app.js';
 import {authenticateAdmin} from '../server/auth.js';
 import {HttpError} from '../server/http.js';
+import {isMissingTable} from '../server/d1.js';
 import {database} from '../server/posts.js';
 import {generateKeyPair,exportJWK,createLocalJWKSet,SignJWT} from 'jose';
 
@@ -40,6 +41,38 @@ test('migration imports legacy articles once and preserves home layout, comments
   const post=await (await f.call('/posts/post3')).text();assert.match(post,/data-post-id="post3"/);
   const feed=await (await f.call('/rss.xml')).text();assert.match(feed,/https:\/\/naiwenel.com\/posts\/post3.html/);
   for(const path of ['dist/posts/post3.html','dist/template/admin.html','dist/server/app.js'])await assert.rejects(access(new URL('../'+path,import.meta.url)));
+});
+
+test('a failed migration check does not seed the database and a later read can recover', async () => {
+  let failure, reads = 0;
+  const db = {
+    prepare(sql) {
+      assert.equal(sql, 'SELECT version FROM blog_migrations WHERE version = 1');
+      return {async all() {
+        reads++;
+        if (failure) throw failure;
+        return {results: [{version: 1}]};
+      }};
+    },
+    batch() { assert.fail('An unavailable migration check must not issue database writes'); }
+  };
+  const env = {blog_comments: db};
+  for (const message of ['Database unavailable', 'no such table: other_table']) {
+    failure = new Error(message);
+    await assert.rejects(database(env), error => error === failure);
+  }
+  failure = null;
+  assert.equal(await database(env), db);
+  assert.equal(await database(env), db);
+  assert.equal(reads, 3);
+});
+
+test('recognizes the named missing table in wrapped D1 errors', () => {
+  const cause = new Error('no such table: main.site_settings: SQLITE_ERROR');
+  const error = new Error('D1_ERROR', {cause});
+  assert.equal(isMissingTable(error, 'site_settings'), true);
+  assert.equal(isMissingTable(error, 'blog_migrations'), false);
+  assert.equal(isMissingTable(new Error('no such table: site_settings_backup'), 'site_settings'), false);
 });
 
 test('served admin HTML loads current, versioned assets present in the deployment',async t=>{

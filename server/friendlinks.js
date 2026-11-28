@@ -1,4 +1,5 @@
 import {HttpError} from './http.js';
+import {runAuditedSave} from './content-audit.js';
 import {database} from './posts.js';
 import {friendSchema} from './generated/templates.js';
 import {initialFriendlinks} from '../database/initial-friendlinks.js';
@@ -65,13 +66,15 @@ export async function saveFriendlink(db,input,id) {
   const now=new Date().toISOString();
   try {
     if(previous) {
-      const result=await db.prepare('UPDATE friend_links SET name=?,url=?,avatar=?,description=?,sort_order=?,status=?,updated_at=?,revision=revision+1 WHERE id=? AND revision=?')
-        .bind(link.name,link.url,link.avatar,link.description,input.sort_order,input.status,now,id,input.revision).run();
+      const update=db.prepare('UPDATE friend_links SET name=?,url=?,avatar=?,description=?,sort_order=?,status=?,updated_at=?,revision=revision+1 WHERE id=? AND revision=?')
+        .bind(link.name,link.url,link.avatar,link.description,input.sort_order,input.status,now,id,input.revision);
+      const result=await runAuditedSave(db,'friendlink',update);
       if(!result.meta.changes)throw new HttpError(409,'友链刚刚被更新，请重新打开后再保存');
     } else {
       id=crypto.randomUUID();
-      await db.prepare('INSERT INTO friend_links (id,name,url,avatar,description,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
-        .bind(id,link.name,link.url,link.avatar,link.description,input.sort_order,input.status,now,now).run();
+      const insert=db.prepare('INSERT INTO friend_links (id,name,url,avatar,description,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
+        .bind(id,link.name,link.url,link.avatar,link.description,input.sort_order,input.status,now,now);
+      await runAuditedSave(db,'friendlink',insert);
     }
   } catch(error) {
     if(error instanceof HttpError)throw error;

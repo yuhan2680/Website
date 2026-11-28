@@ -1,4 +1,5 @@
 import {insertComment} from '../../server/comment-limits.js';
+import {reportUnavailable} from '../../server/service-errors.js';
 
 const MAX_BODY_BYTES = 8192;
 
@@ -53,7 +54,10 @@ export async function onRequest({ request, env }) {
       const headers = results.length > limit ? { "X-Comments-Next-Cursor": String(page.at(-1).id) } : {};
       // Preserve the array response for older cached pages.
       return json(page, 200, headers);
-    } catch { return json({ ok: false, msg: "评论加载失败，请稍后重试" }, 503); }
+    } catch (error) {
+      reportUnavailable(request, 'comments.read', error);
+      return json({ ok: false, msg: "评论加载失败，请稍后重试" }, 503);
+    }
   }
 
   const origin = request.headers.get("Origin");
@@ -80,5 +84,8 @@ export async function onRequest({ request, env }) {
     if (result.status !== 'created') return json({ ok: false, msg: result.status === 'duplicate'
       ? "刚刚已提交过这条评论，请勿重复发送" : "留言提交较频繁，请稍后再试" }, 429, { "Retry-After": String(result.retryAfter) });
     return json({ ok: true, msg: "评论提交成功" }, 201);
-  } catch { return json({ ok: false, msg: "评论提交失败，请稍后再试" }, 503); }
+  } catch (error) {
+    reportUnavailable(request, 'comments.write', error);
+    return json({ ok: false, msg: "评论提交失败，请稍后再试" }, 503);
+  }
 }

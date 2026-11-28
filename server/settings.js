@@ -1,4 +1,5 @@
 import {HttpError} from './http.js';
+import {isMissingTable} from './d1.js';
 
 // Existing deployments acquire this table on first use. A new isolate can read
 // a configured site in one query, without a schema write on every cold start.
@@ -8,7 +9,7 @@ async function querySettings(env, operation) {
   try {
     return await operation(db);
   } catch (error) {
-    if (!/no such table: (?:main\.)?site_settings\b/i.test(String(error.message))) throw error;
+    if (!isMissingTable(error, 'site_settings')) throw error;
   }
   await db.prepare(`CREATE TABLE IF NOT EXISTS site_settings (
     name TEXT PRIMARY KEY, content TEXT NOT NULL, version INTEGER NOT NULL

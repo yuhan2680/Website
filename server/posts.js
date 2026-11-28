@@ -1,4 +1,6 @@
 import {HttpError} from './http.js';
+import {runAuditedSave} from './content-audit.js';
+import {isMissingTable} from './d1.js';
 import {schema} from './generated/templates.js';
 import {initialPosts} from '../database/initial-posts.js';
 
@@ -12,7 +14,9 @@ export async function database(env) {
       try {
         const result = await db.prepare('SELECT version FROM blog_migrations WHERE version = 1').all();
         if (result.results.length) return;
-      } catch { /* First deployment: add tables without changing the comments schema. */ }
+      } catch (error) {
+        if (!isMissingTable(error, 'blog_migrations')) throw error;
+      }
       const statements = schema.map(sql=>db.prepare(sql));
       for (const post of initialPosts) {
         const date = post.date+'T00:00:00.000Z';
@@ -87,13 +91,15 @@ export async function savePost(db, input, id) {
   try {
     if (previous) {
       const guid = previous.published_at ? previous.rss_guid : 'https://naiwenel.com/posts/'+post.slug;
-      const result = await db.prepare('UPDATE posts SET title=?,excerpt=?,category=?,markdown=?,status=?,slug=?,published_at=?,updated_at=?,rss_guid=?,revision=revision+1 WHERE id=? AND revision=?')
-        .bind(post.title,post.excerpt,post.category,post.markdown,post.status,post.slug,post.published_at,now,guid,id,input.revision).run();
+      const update = db.prepare('UPDATE posts SET title=?,excerpt=?,category=?,markdown=?,status=?,slug=?,published_at=?,updated_at=?,rss_guid=?,revision=revision+1 WHERE id=? AND revision=?')
+        .bind(post.title,post.excerpt,post.category,post.markdown,post.status,post.slug,post.published_at,now,guid,id,input.revision);
+      const result = await runAuditedSave(db,'post',update);
       if (!result.meta.changes) throw new HttpError(409,'文章刚刚被更新，请重新打开后再保存');
     } else {
       id = crypto.randomUUID();
-      await db.prepare('INSERT INTO posts (id,slug,title,excerpt,category,markdown,status,published_at,created_at,updated_at,rss_guid) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-        .bind(id,post.slug,post.title,post.excerpt,post.category,post.markdown,post.status,post.published_at,now,now,'https://naiwenel.com/posts/'+post.slug).run();
+      const insert = db.prepare('INSERT INTO posts (id,slug,title,excerpt,category,markdown,status,published_at,created_at,updated_at,rss_guid) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .bind(id,post.slug,post.title,post.excerpt,post.category,post.markdown,post.status,post.published_at,now,now,'https://naiwenel.com/posts/'+post.slug);
+      await runAuditedSave(db,'post',insert);
     }
   } catch (error) {
     if (error instanceof HttpError) throw error;

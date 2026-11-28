@@ -8,7 +8,9 @@
   const errorMessage=error=>error.name==='TimeoutError'?'请求超时，请稍后重试。':error.message;
   async function api(path,options={}) {
     const response=await fetch('/admin/api/'+path,{credentials:'same-origin',signal:AbortSignal.timeout(30000),...options,headers:{Accept:'application/json',...(options.body?{'X-CSRF-Token':csrf,...(options.body instanceof FormData?{}:{'Content-Type':'application/json'})}:{}),...options.headers}});
-    if(!response.headers.get('Content-Type')?.includes('application/json'))throw new Error('登录已过期，请刷新页面重新登录。');
+    if(!response.headers.get('Content-Type')?.includes('application/json')){
+      throw new Error(response.status>=500?'服务暂时不可用，请稍后重试。':'登录已过期，请刷新页面重新登录。');
+    }
     const data=await response.json();
     if(!response.ok)throw new Error(data.msg||'操作失败，请重试');
     return data;
@@ -44,6 +46,8 @@
   }
   async function loadList() {
     const token=++sequence,params=new URLSearchParams({q:$('friendSearch').value,status:$('friendFilter').value});
+    $('retryList').disabled=true;
+    $('friendList').setAttribute('aria-busy','true');
     try {
       const {items}=await api('friendlinks?'+params);if(token!==sequence)return;
       $('friendCount').textContent=`共 ${items.length} 条`;
@@ -60,7 +64,18 @@
       });
       if(!rows.length){const empty=document.createElement('p');empty.className='subtle';empty.textContent='没有找到友链。';rows.push(empty);}
       $('friendList').replaceChildren(...rows);
-    } catch(error) { if(token===sequence)status(errorMessage(error),true); }
+      $('listError').hidden=true;
+    } catch(error) {
+      if(token!==sequence)return;
+      const previous=$('friendList').hasChildNodes()?'下方显示上次读取的结果。':'';
+      $('listErrorMessage').textContent='友链列表读取失败。'+previous+' '+errorMessage(error);
+      $('listError').hidden=false;
+    } finally {
+      if(token===sequence){
+        $('friendList').setAttribute('aria-busy','false');
+        $('retryList').disabled=false;
+      }
+    }
   }
   async function save(nextStatus) {
     if(!csrf||saving||uploading||!current)return;
@@ -85,6 +100,7 @@
   form.addEventListener('submit',event=>{event.preventDefault();save('active');});
   $('trashFriend').addEventListener('click',()=>save('trash'));$('restoreFriend').addEventListener('click',()=>save('active'));
   $('friendSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadList,250);});$('friendFilter').addEventListener('change',loadList);
+  $('retryList').addEventListener('click',loadList);
   $('uploadAvatar').addEventListener('click',()=>{if(csrf&&!saving&&!uploading&&current?.status!=='trash')$('avatarFile').click();});
   $('avatarFile').addEventListener('change',async event=>{
     const file=event.target.files[0];event.target.value='';

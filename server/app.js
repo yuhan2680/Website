@@ -1,4 +1,5 @@
 import {authenticateAdmin,requireMutation} from './auth.js';
+import {reportUnavailable} from './service-errors.js';
 import {HttpError,json,html,readJson,escape,securityHeaders} from './http.js';
 import {database,listPosts,categories,getPost,savePost,queryOptions} from './posts.js';
 import {renderHome,renderAbout,renderDonations,renderArchive,renderPost,renderPage,postCards,pagination,renderFeed,renderSitemap,renderFriendlinks} from './render.js';
@@ -100,11 +101,23 @@ export function createHandler({authenticate=authenticateAdmin}={}) {
       if(path==='/posts/post_style.css')return env.ASSETS.fetch(request);
       const dynamic=path==='/'||path==='/blog'||path==='/about'||path==='/donate'||path==='/friendlinks'||path==='/api/posts'||path.startsWith('/posts/')||path==='/rss.xml'||path==='/sitemap.xml';
       if(!dynamic)return env.ASSETS.fetch(request);
-      const db=await database(env);
       let response;
       if(path==='/') {
-        const [posts,profile,projects]=await Promise.all([listPosts(db,{limit:3}),getProfile(env),getProjects(env)]);
-        response=html(renderHome(posts.items,profile,projects.items));
+        async function readSection(area, read) {
+          try { return await read; }
+          catch(error) {
+            reportUnavailable(request, area, error);
+            return null;
+          }
+        }
+        const [posts,profile,projects]=await Promise.all([
+          readSection('home.posts',database(env).then(db=>listPosts(db,{limit:3}))),
+          readSection('home.profile',getProfile(env)),
+          readSection('home.projects',getProjects(env))
+        ]);
+        const degraded=posts===null||profile===null||projects===null;
+        const content=renderHome(posts===null?null:posts.items,profile,projects===null?null:projects.items);
+        response=degraded?html(content,503,{'X-Robots-Tag':'noindex'}):html(content);
       } else if(path==='/about') response=html(renderAbout(await getProfile(env)));
       else if(path==='/donate') response=html(renderDonations((await getDonations(env)).items));
       else if(path==='/friendlinks') {
@@ -112,15 +125,18 @@ export function createHandler({authenticate=authenticateAdmin}={}) {
         response=html(renderFriendlinks(links,undefined,profile.avatar,url.origin));
       }
       else if(path==='/blog'||path==='/api/posts') {
+        const db=await database(env);
         const options=queryOptions(url), result=await listPosts(db,options);
         if(path==='/api/posts')response=json({...result,html:postCards(result.items),pagination:pagination(result,options)});
         else response=html(renderArchive(result,options,await categories(db)));
       } else if(path==='/rss.xml'||path==='/sitemap.xml') {
+        const db=await database(env);
         const posts=(await db.prepare("SELECT id,slug,title,excerpt,category,published_at,updated_at,rss_guid FROM posts WHERE status='published' ORDER BY published_at DESC,id DESC").all()).results;
         response=new Response(path==='/rss.xml'?renderFeed(posts):renderSitemap(posts),{headers:{...securityHeaders,'Content-Type':path==='/rss.xml'?'application/rss+xml; charset=utf-8':'application/xml; charset=utf-8'}});
       } else {
         const match=path.match(/^\/posts\/([a-z0-9][a-z0-9_-]{0,63})(\.html)?\/?$/);
         if(!match)throw new HttpError(404,'文章不存在');
+        const db=await database(env);
         const post=await getPost(db,match[1]);
         if(!post)throw new HttpError(404,'文章不存在或尚未发布');
         if(path!=='/posts/'+post.slug)return new Response(null,{status:301,headers:{...securityHeaders,Location:'/posts/'+post.slug}});
@@ -131,11 +147,16 @@ export function createHandler({authenticate=authenticateAdmin}={}) {
         }
         response=html(renderPost(post,neighbors));
       }
-      if(request.method==='HEAD')return new Response(null,{status:response.status,headers:response.headers});
       if(url.hostname.endsWith('.pages.dev'))response.headers.set('X-Robots-Tag','noindex');
+      if(request.method==='HEAD')return new Response(null,{status:response.status,headers:response.headers});
       return response;
     } catch(error) {
       const status=error instanceof HttpError?error.status:503;
+      if(status>=500) {
+        const section = path.split('/')[1] || 'home';
+        const known = ['home','blog','posts','friendlinks','about','donate','api','admin','media','rss.xml','sitemap.xml'];
+        reportUnavailable(request, known.includes(section) ? section : 'site', error);
+      }
       const message=error instanceof HttpError?error.message:'服务暂时不可用，请稍后重试';
       if(path.startsWith('/media/'))return new Response(request.method==='HEAD'?null:message,{status,headers:{...securityHeaders,'Content-Type':'text/plain; charset=utf-8'}});
       if(api)return json({ok:false,msg:message},status,isAdmin?adminHeaders:{});

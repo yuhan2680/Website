@@ -16,6 +16,7 @@
     <div class="browser-heading"><h1>友情链接</h1><button type="button" id="newFriend" class="primary" disabled>＋ 添加友链</button></div>
     <label class="sr-only" for="friendSearch">搜索友链</label><input id="friendSearch" type="search" placeholder="搜索名称、网址或简介" maxlength="100">
     <label class="sr-only" for="friendFilter">友链状态</label><select id="friendFilter"><option value="active">正在显示</option><option value="trash">回收站</option></select>
+    <div id="listError" class="list-error" hidden><p id="listErrorMessage" role="alert"></p><button type="button" id="retryList">重新加载友链</button></div>
     <p id="friendCount" class="subtle"></p><div id="friendList" class="admin-post-list"></div>
     <a class="export-link" href="/admin/api/friendlinks/export">导出友链备份 ↓</a>
   </aside>

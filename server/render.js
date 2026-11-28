@@ -13,12 +13,21 @@ function projectCards(items) {
     return `<a class="project-card${index%2?' project-blue':''}" href="${escape(url)}" target="_blank" rel="noopener noreferrer"><div class="project-art"><img src="${escape(cover)}" width="460" height="215" alt="${escape(name)}封面" loading="lazy" decoding="async" referrerpolicy="no-referrer">${platformLabel}</div><div class="project-copy"><h3>${escape(name)}</h3><p>${escape(description)}</p></div></a>`;
   }).join('') || '<p class="muted">暂时没有作品。</p>';
 }
-export function renderHome(posts,profile,projects) {
+function profileCards(profile) {
   const tags=profile.tags.map(tag=>`<span>${escape(tag)}</span>`).join('');
   const dotClasses=['',' violet',' blue'];
   const learning=profile.learning.map((item,i)=>`<li><span aria-hidden="true" class="status-dot${dotClasses[i%3]}"></span> ${escape(item)}</li>`).join('');
-  const cards=`<section class="profile-card panel"><img src="${escape(profile.avatar)}" width="76" height="76" alt="${escape(profile.name)}的头像" decoding="async" referrerpolicy="no-referrer"><h2>${escape(profile.name)}</h2><p>${escape(profile.bio)}</p><div class="profile-tags">${tags}</div><a class="text-link" href="/about">关于我 ↗</a></section><section class="side-note panel"><h3>${escape(profile.learningTitle)}</h3><ul>${learning}</ul></section>`;
-  const sections={__HOME_PROFILE__:cards,__BLOG_POSTS__:postCards(posts),__PROJECT_ITEMS__:projectCards(projects)};
+  return `<section class="profile-card panel"><img src="${escape(profile.avatar)}" width="76" height="76" alt="${escape(profile.name)}的头像" decoding="async" referrerpolicy="no-referrer"><h2>${escape(profile.name)}</h2><p>${escape(profile.bio)}</p><div class="profile-tags">${tags}</div><a class="text-link" href="/about">关于我 ↗</a></section><section class="side-note panel"><h3>${escape(profile.learningTitle)}</h3><ul>${learning}</ul></section>`;
+}
+function unavailableSection(name) {
+  return `<p class="muted">${name}暂时无法加载。 <a class="text-link" href="/">重新加载首页</a></p>`;
+}
+export function renderHome(posts,profile,projects) {
+  const sections={
+    __HOME_PROFILE__:profile===null ? unavailableSection('个人资料') : profileCards(profile),
+    __BLOG_POSTS__:posts===null ? unavailableSection('文章') : postCards(posts),
+    __PROJECT_ITEMS__:projects===null ? unavailableSection('作品') : projectCards(projects)
+  };
   return home.replace(/__HOME_PROFILE__|__BLOG_POSTS__|__PROJECT_ITEMS__/g,slot=>sections[slot]);
 }
 
