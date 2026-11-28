@@ -40,6 +40,13 @@ export function queryOptions(url, admin = false) {
   if (q.length > 100 || category.length > 40 || !Number.isSafeInteger(page) || page < 1 || page > 10000 || !['all','draft','published','trash'].includes(status)) throw new HttpError(400,'筛选参数无效');
   return {q,category,page,status,limit:admin?30:12};
 }
+export async function latestPublished(db, limit=3) {
+  const { results } = await db.prepare(
+    "SELECT slug,title,excerpt,category,published_at FROM posts WHERE status='published' ORDER BY published_at DESC,id DESC LIMIT ?"
+  ).bind(limit).all();
+  return results;
+}
+
 export async function listPosts(db, {q='',category='',page=1,status='published',limit=12}={}) {
   const clauses = [], args = [];
   if (status !== 'all') { clauses.push('status = ?'); args.push(status); }

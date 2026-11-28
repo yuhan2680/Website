@@ -40,7 +40,7 @@ test('migration imports legacy articles once and preserves home layout, comments
   const redirect=await f.call('/posts/post3.html');assert.equal(redirect.status,301);assert.equal(redirect.headers.get('Location'),'/posts/post3');
   const post=await (await f.call('/posts/post3')).text();assert.match(post,/data-post-id="post3"/);
   const feed=await (await f.call('/rss.xml')).text();assert.match(feed,/https:\/\/naiwenel.com\/posts\/post3.html/);
-  for(const path of ['dist/posts/post3.html','dist/template/admin.html','dist/server/app.js'])await assert.rejects(access(new URL('../'+path,import.meta.url)));
+  for(const path of ['public/posts/post3.html','public/template/admin.html','public/server/app.js'])await assert.rejects(access(new URL('../'+path,import.meta.url)));
 });
 
 test('a failed migration check does not seed the database and a later read can recover', async () => {
@@ -82,7 +82,7 @@ test('served admin HTML loads current, versioned assets present in the deploymen
   for(const [directory,extension] of [['js','js'],['css','css']]) {
     const path=html.match(new RegExp(`/assets/${directory}/admin\\.[a-f0-9]{12}\\.${extension}`))?.[0];
     assert.ok(path,`admin ${extension} URL must change when its content changes`);
-    const deployed=await readFile(new URL('../dist'+path,import.meta.url));
+    const deployed=await readFile(new URL('../public'+path,import.meta.url));
     const current=await readFile(new URL(`../assets/${directory}/admin.${extension}`,import.meta.url));
     assert.deepEqual(deployed,current,`deployed ${extension} must match the current editor`);
     assert.ok(!html.includes(`"/assets/${directory}/admin.${extension}"`),'must not reuse the stale browser cache URL');

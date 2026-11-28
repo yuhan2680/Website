@@ -92,12 +92,12 @@ test('empty friend lists stay empty after initialization and deployment assets c
   for(const link of await f.list())await f.update(link,{status:'trash'});
   await friendDatabase({blog_comments:{prepare:f.env.blog_comments.prepare,batch:f.env.blog_comments.batch}});
   const page=await (await f.call('/friendlinks')).text();assert.match(page,/暂时没有友情链接/);assert.doesNotMatch(page,/class="friend-card panel"/);assert.match(page,/友链留言/);
-  const routes=JSON.parse(await readFile(new URL('../dist/_routes.json',import.meta.url),'utf8'));
-  for(const path of ['/friendlinks','/friendlinks/','/friendlinks.html'])assert.ok(routes.include.includes(path));
-  for(const path of ['dist/friendlinks.html','dist/database/initial-friendlinks.js','dist/template/admin-friendlinks.html'])await assert.rejects(access(new URL('../'+path,import.meta.url)));
+  const routes=JSON.parse(await readFile(new URL('../_routes.json',import.meta.url),'utf8'));
+  assert.ok(routes.include.includes('/*'));assert.ok(!routes.exclude.some(path => path.startsWith('/friendlinks')));
+  for(const path of ['public/friendlinks.html','public/database/initial-friendlinks.js','public/template/admin-friendlinks.html'])await assert.rejects(access(new URL('../'+path,import.meta.url)));
   const admin=await (await f.call('/admin/friendlinks')).text();
   assert.match(admin,/href="\/admin"/);assert.match(admin,/上传头像/);
   const script=admin.match(/src="(\/assets\/js\/admin-friendlinks\.[a-f0-9]{12}\.js)"/)[1];
-  assert.deepEqual(await readFile(new URL('../dist'+script,import.meta.url)),await readFile(new URL('../assets/js/admin-friendlinks.js',import.meta.url)));
+  assert.deepEqual(await readFile(new URL('../public'+script,import.meta.url)),await readFile(new URL('../assets/js/admin-friendlinks.js',import.meta.url)));
   assert.match(await (await f.call('/admin')).text(),/href="\/admin\/friendlinks"/);
 });

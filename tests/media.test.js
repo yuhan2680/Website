@@ -74,5 +74,5 @@ test('streamed uploads are bounded without trusting Content-Length; storage fail
   await assert.rejects(readBytes(new Request(origin,{method:'POST',body,duplex:'half'}),2048),{status:413});assert.equal(cancelled,true);
   const f=fixture();delete f.env.BLOG_IMAGES;
   const unavailable=await f.upload(png,'image.png');assert.equal(unavailable.status,503);assert.match((await unavailable.json()).msg,/图片存储/);
-  const routes=JSON.parse(await readFile(new URL('../dist/_routes.json',import.meta.url),'utf8'));assert.ok(routes.include.includes('/media/*'));
+  const routes=JSON.parse(await readFile(new URL('../_routes.json',import.meta.url),'utf8'));assert.ok(routes.include.includes('/*'));assert.ok(!routes.exclude.includes('/media/*'));
 });
