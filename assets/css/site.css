@@ -78,7 +78,7 @@ time { font-variant-numeric:tabular-nums; }
 .profile-card { padding:26px 22px; position:relative; border-top:3px solid var(--accent); }
 .profile-card img { width:62px; height:62px; margin:0 0 21px; border-radius:50%; }
 .profile-card h2 { font-size:20px; margin:0 0 8px; } .profile-card p { font-size:12px; color:var(--muted); }
-.profile-tags { display:flex; flex-wrap:wrap; gap:6px 14px; margin:22px 0; } .profile-tags span { color:var(--muted); font-size:10px; }
+.profile-tags { display:flex; flex-direction:column; gap:6px; margin:22px 0; overflow-wrap:anywhere; } .profile-tags span { color:var(--muted); font-size:10px; }
 .profile-tags span::before { content:"/"; color:var(--accent); margin-right:6px; }
 .side-note { margin-top:20px; padding:23px 22px; background:transparent; }
 .side-note h3 { font-size:16px; margin:0 0 16px; } .side-note ul { list-style:none; padding:0; margin:0; font-size:12px; color:var(--muted); } .side-note li { display:flex; align-items:center; gap:10px; margin-top:11px; }
