@@ -8,8 +8,8 @@ export const getServerSideProps = loadArchive;
 
 export default function Blog({posts, total, pages, options, filters, failure}) {
   if (failure) return <PageFailure path="/blog" failure={failure}/>;
-  return <Page title="博客列表 · 小涵 Naiwenel" description="小涵的博客文章。" path="/blog">
-    <header className="page-intro"><h1>博客列表</h1><p>这里记录了小涵的想法、日志与创作旅程。</p></header>
+  return <Page title="文章列表 · 小涵 Naiwenel" description="小涵的博客文章。" path="/blog">
+    <header className="page-intro"><h1>文章列表</h1><p>这里记录了小涵的想法、日志与创作旅程。</p></header>
     <section id="articleArchive" aria-label="文章归档">
       <div className="archive-tools"><nav className="filter-group" aria-label="文章分类">
         {['', ...(filters || [])].map(category => <a key={category} href={archiveUrl(options,{category,page:1})} aria-current={category === options.category ? 'true' : undefined}>{category || '全部'}</a>)}

@@ -9,7 +9,7 @@ export const getServerSideProps = loadArticle;
 export default function Article({post, neighbors, comments, failure}) {
   if (failure) return <PageFailure path="/blog" failure={failure}/>;
   return <Page path={'/posts/' + post.slug} title={post.title + ' · 小涵 Naiwenel'} description={post.excerpt} article hasComments>
-    <div className="reading-layout"><a className="text-link" href="/blog">← 返回博客列表</a>
+    <div className="reading-layout"><a className="text-link" href="/blog">← 返回文章列表</a>
       <article className="article-container panel"><header className="article-header">
         <div className="post-meta"><a className="tag" href={archiveUrl({category:post.category})}>{post.category}</a>
           <PublishedDate value={post.published_at}/><span>约 {post.minutes} 分钟阅读</span></div>
