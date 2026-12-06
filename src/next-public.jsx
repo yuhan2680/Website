@@ -4,7 +4,7 @@ import {assetPaths} from '../server/generated/assets.js';
 export const siteName = '小涵Naiwenelの个人网站';
 export const logo = '/assets/images/avatar-logo.jpg';
 const origin = 'https://naiwenel.com';
-const nav = [['/', '首页'], ['/blog', '博客列表'], ['/about', '关于我'], ['/friendlinks', '友情链接'], ['/donate', '赞助']];
+const nav = [['/', '首页'], ['/blog', '文章列表'], ['/about', '关于我'], ['/friendlinks', '友情链接'], ['/donate', '赞助']];
 const asset = path => assetPaths[path] || path;
 
 function Navigation({path}) {
@@ -71,7 +71,7 @@ export function PageFailure({failure, path}) {
   const heading = failure.status === 404 ? '页面不存在' : '暂时无法加载';
   return <Page title={heading + ' · 小涵 Naiwenel'} path={path}><section className="empty-page">
     <h1>{heading}</h1><p>{failure.message}</p>
-    <a className="text-link" href="/blog">返回博客列表</a>
+    <a className="text-link" href="/blog">返回文章列表</a>
   </section></Page>;
 }
 
