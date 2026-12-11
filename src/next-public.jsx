@@ -93,7 +93,7 @@ export function PostCards({posts}) {
   </article>);
 }
 
-function PostedAt({value}) {
+export function PostedAt({value}) {
   const raw = String(value || '');
   const iso = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(raw) ? raw.replace(' ', 'T') + 'Z' : raw;
   if (!iso || !Number.isFinite(Date.parse(iso))) return null;

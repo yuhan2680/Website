@@ -11,6 +11,7 @@ import {getProjects,saveProjects} from './projects.js';
 import {friendDatabase,listFriendlinks,getFriendlink,saveFriendlink} from './friendlinks.js';
 import {uploadImage,serveImage} from './media.js';
 import {onRequest as comments} from '../functions/api/comments.js';
+import {moveComment} from './admin-comments.js';
 
 import {adminHeaders} from '../src/next-admin-headers.js';
 const editors=new Map([
@@ -45,6 +46,12 @@ export function createHandler({authenticate=authenticateAdmin}={}) {
           return json({ok:true,[settingKey]:value},200,adminHeaders);
         }
         if(path==='/admin/api/session'&&request.method==='GET')return json({ok:true,user:{email:user.email},csrf:user.csrf},200,adminHeaders);
+        const comment = path.match(/^\/admin\/api\/comments\/([^/]+)$/);
+        if (comment) {
+          if (!['DELETE','PUT'].includes(request.method)) throw new HttpError(405,'方法不允许');
+          await moveComment(env.blog_comments, comment[1], request.method === 'PUT');
+          return json({ok:true},200,adminHeaders);
+        }
         if(path==='/admin/api/media') {
           if(request.method!=='POST')throw new HttpError(405,'方法不允许');
           return json({ok:true,image:await uploadImage(request,env)},201,adminHeaders);

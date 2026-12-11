@@ -66,7 +66,7 @@ if(!friends.includes('__FRIEND_LINKS__'))throw new Error('Friend links layout ma
 // Keep the protected HTML and its assets in sync even when browsers cache an
 // earlier admin.js or admin.css for several hours.
 let settingsModule;
-for (const [directory,name,extension] of [['js','admin','js'],['js','admin-friendlinks','js'],['js','admin-settings','js'],['js','admin-profile','js'],['js','admin-collections','js'],['css','admin','css']]) {
+for (const [directory,name,extension] of [['js','admin','js'],['js','admin-comments','js'],['js','admin-friendlinks','js'],['js','admin-settings','js'],['js','admin-profile','js'],['js','admin-collections','js'],['css','admin','css']]) {
   const source=`assets/${directory}/${name}.${extension}`;
   let content=await readFile(resolve(root,source),'utf8');
   if (settingsModule) content=content.replaceAll("'./admin-settings.js'","'./"+settingsModule+"'");

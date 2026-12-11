@@ -32,3 +32,47 @@ dialog { max-width:min(460px,calc(100vw - 40px)); padding:26px; border:1px solid
 .collection-heading h1 { margin:0; }
 .collection-actions button { font-size:12px; min-height:32px; padding:6px 10px; }
 #addItem { margin-bottom:18px; }
+.comment-manager {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 36px) 48px;
+}
+.comment-manager h1 { font-size: 24px; }
+.comment-manager .admin-nav { margin: 0; }
+#managedComments:not(:empty) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.managed-comment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 20px clamp(14px, 2vw, 24px);
+  overflow-wrap: anywhere;
+}
+.managed-comment + .managed-comment { border-top: 1px solid var(--line); }
+.managed-comment header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.managed-comment strong { color: var(--text); font-size: 15px; }
+.managed-comment p { margin: 10px 0 0; line-height: 1.8; white-space: pre-wrap; }
+.managed-comment .danger:hover { background: #fff0ed; border-color: #e4bdb4; }
+.comment-pages { display: flex; justify-content: space-between; margin-top: 20px; }
+.comment-pages a:last-child[href*="before="] { margin-left: auto; }
+#commentNotice:not(:empty) {
+  position: sticky;
+  top: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  color: var(--accent);
+  background: var(--tint);
+  border-left: 3px solid currentColor;
+}
+#commentNotice[data-error="true"] { color: #8f3434; background: #fff0ed; }

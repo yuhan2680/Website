@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {localDatabase} from '../scripts/local-d1.js';
 import {readAdminPage} from '../src/next-admin-data.js';
 import {getProfile, saveProfile} from '../server/profile.js';
@@ -7,7 +8,7 @@ import {database, savePost} from '../server/posts.js';
 
 const request = new Request('https://naiwenel.com/admin');
 const owner = async () => ({email: 'owner@example.invalid', csrf: 'test-session-secret'});
-const sections = ['posts', 'friendlinks', 'profile', 'projects', 'donations'];
+const sections = ['posts', 'comments', 'friendlinks', 'profile', 'projects', 'donations'];
 
 test('admin SSR authenticates before reading any page data', async () => {
   const env = {
@@ -24,6 +25,7 @@ test('admin SSR authenticates before reading any page data', async () => {
 test('initial admin page data comes from D1 and contains only fields used for the current view', async t => {
   const {sqlite, binding} = localDatabase();
   t.after(() => sqlite.close());
+  sqlite.exec(await readFile(new URL('../database/comments.sql', import.meta.url), 'utf8'));
   const env = {blog_comments: binding};
   const db = await database(env);
   await savePost(db, {title: 'SSR draft', category: '测试', excerpt: '', markdown: 'private draft body',
@@ -37,6 +39,7 @@ test('initial admin page data comes from D1 and contains only fields used for th
     assert.equal(props.section, section);
     assert.doesNotMatch(JSON.stringify(props), /test-session-secret|private draft body/);
     if (section === 'profile') assert.equal(props.data.name, '已保存的名字');
+    if (section === 'comments') assert.deepEqual(props.data.items, []);
     if (section === 'posts') {
       assert.equal(props.data.total, 5);
       const post = props.data.items.find(item => item.title === 'SSR draft');
