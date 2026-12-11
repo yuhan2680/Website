@@ -5,11 +5,15 @@ import {friendDatabase, listFriendlinks} from '../server/friendlinks.js';
 import {getProfile} from '../server/profile.js';
 import {getDonations} from '../server/donations.js';
 import {getProjects} from '../server/projects.js';
+import {listAdminComments} from '../server/admin-comments.js';
 import {reportUnavailable} from '../server/service-errors.js';
 
 const records = {profile: getProfile, projects: getProjects, donations: getDonations};
 
-async function readAdminSection(section, env) {
+async function readAdminSection(section, env, request) {
+  if (section === 'comments') {
+    return listAdminComments(await database(env), new URL(request.url));
+  }
   if (section === 'posts') {
     const db = await database(env);
     const [list, options] = await Promise.all([listPosts(db, {status: 'all', limit: 30}), categories(db)]);
@@ -34,7 +38,7 @@ export async function readAdminPage(section, request, env, authenticate = authen
     return {status, props: {denied: error instanceof HttpError ? error.message : '后台暂时不可用，请稍后重试。'}};
   }
   try {
-    const data = await readAdminSection(section, env);
+    const data = await readAdminSection(section, env, request);
     return {status: 200, props: {section, account: user.email, data}};
   } catch (error) {
     reportUnavailable(request, 'admin.' + section, error);

@@ -3,9 +3,11 @@ import {assetPaths} from '../server/generated/assets.js';
 import {PostEditor, FriendEditor, ConfirmationDialog} from './next-admin-editors';
 import {ProfileEditor} from './next-admin-profile';
 import {CollectionEditor} from './next-admin-collection';
+import {CommentManager} from './next-admin-comments';
 
 const pages = {
   posts: {path: '/admin', name: '文章', title: '文章管理', script: 'admin'},
+  comments: {path: '/admin/comments', name: '留言', title: '留言管理', script: 'admin-comments'},
   friendlinks: {path: '/admin/friendlinks', name: '友情链接', title: '友情链接管理', script: 'admin-friendlinks'},
   profile: {path: '/admin/profile', name: '个人资料', title: '个人资料', script: 'admin-profile'},
   projects: {path: '/admin/projects', name: '项目', title: '项目及作品管理', script: 'admin-collections'},
@@ -74,6 +76,15 @@ function ListEditor({section, data}) {
   </>;
 }
 
+function AdminContent({section, data}) {
+  if (section === 'comments') return <CommentManager data={data} />;
+  if (section === 'profile') return <ProfileEditor profile={data} />;
+  if (section === 'donations' || section === 'projects') {
+    return <CollectionEditor section={section} record={data} />;
+  }
+  return <ListEditor section={section} data={data} />;
+}
+
 export default function AdminPage({section, account, data, denied}) {
   const page = pages[section];
   return <>
@@ -87,9 +98,7 @@ export default function AdminPage({section, account, data, denied}) {
       <a href="/admin">重新登录</a> · <a href="/">返回网站</a>
     </main> : <>
       <AdminHeader section={section} account={account} />
-      {section === 'profile' ? <ProfileEditor profile={data} /> :
-        section === 'donations' || section === 'projects' ? <CollectionEditor section={section} record={data} /> :
-          <ListEditor section={section} data={data} />}
+      <AdminContent section={section} data={data} />
       <script src={assetPaths['/assets/js/' + page.script + '.js']}
         type={section === 'posts' || section === 'friendlinks' ? undefined : 'module'} defer />
     </>}
