@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>小涵 Naiwenel</title>
+  <link rel="canonical" href="https://naiwenel.com{{ page.target }}">
+  <noscript><meta http-equiv="refresh" content="0;url=https://naiwenel.com{{ page.target }}"></noscript>
+</head>
+<body>
+  <a id="destination" href="https://naiwenel.com{{ page.target }}">前往小涵的个人网站</a>
+  <script>
+    const link = document.getElementById('destination');
+    const target = new URL(link.href);
+    const source = new URL(location.href);
+
+    // GitHub serves 404.html for newer articles that only exist in D1.
+    const route = source.pathname.match(/^\/Website\/(blog|about|friendlinks|donate|posts\/[a-z0-9][a-z0-9_-]{0,63})(?:\.html)?\/?$/);
+    if (route) target.pathname = '/' + route[1];
+    if (target.pathname === '/blog') {
+      for (const key of ['q', 'category', 'page']) {
+        if (source.searchParams.has(key)) target.searchParams.set(key, source.searchParams.get(key));
+      }
+    }
+    target.hash = source.hash;
+    link.href = target.href;
+    location.replace(target.href);
+  </script>
+</body>
+</html>
