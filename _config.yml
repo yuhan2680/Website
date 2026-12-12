@@ -1,0 +1,29 @@
+# Only for the old GitHub Pages project site. Next.js still reads the
+# original HTML templates from the repository when building for Cloudflare.
+exclude:
+  - index.html
+  - about.html
+  - blog.html
+  - friendlinks.html
+  - donate.html
+  - 404.html
+  - posts
+  - archive
+  - template
+  - database
+  - cloudflare
+  - functions
+  - node_modules
+  - pages
+  - patches
+  - scripts
+  - server
+  - src
+  - tests
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - package.json
+  - next.config.mjs
+  - open-next.config.ts
+  - wrangler.jsonc
+  - wrangler.worker.jsonc
